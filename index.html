@@ -21,9 +21,246 @@
       }
     };
   </script>
+
+  <style>
+    /* Custom selectors complement the utility classes used by the dashboard. */
+    :root {
+      --panel-radius: 0.75rem;
+      --focus-ring: 0 0 0 3px rgba(24, 169, 153, 0.25);
+    }
+
+    body {
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      position: fixed;
+      inset: 0 0 auto;
+      height: 0.25rem;
+      background: linear-gradient(90deg, #18a999, #102a43);
+      content: "";
+      z-index: 20;
+    }
+
+    header {
+      position: relative;
+    }
+
+    header::after {
+      position: absolute;
+      right: 0;
+      bottom: -1px;
+      left: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #18a999, transparent);
+      content: "";
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+
+    header:focus-within::after,
+    header:hover::after {
+      opacity: 1;
+    }
+
+    nav a,
+    nav summary,
+    #upload,
+    .upload-action {
+      transition: color 180ms ease, background-color 180ms ease,
+        border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+    }
+
+    nav a:hover,
+    nav a:focus-visible,
+    nav summary:hover,
+    nav summary:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    nav summary::after {
+      display: block;
+      height: 2px;
+      width: 0;
+      margin-top: 0.125rem;
+      background: #18a999;
+      content: "";
+      transition: width 180ms ease;
+    }
+
+    nav summary:hover::after,
+    nav summary:focus-visible::after,
+    nav details[open] summary::after {
+      width: 100%;
+    }
+
+    nav details[open] summary {
+      color: #102a43;
+    }
+
+    #upload {
+      position: relative;
+      isolation: isolate;
+    }
+
+    #upload::before {
+      position: absolute;
+      top: 0.75rem;
+      right: 1rem;
+      color: #94a3b8;
+      content: "DROP ZONE";
+      font-size: 0.625rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      opacity: 0;
+      transform: translateY(-0.25rem);
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    #upload:hover,
+    #upload:focus-within {
+      border-color: #18a999;
+      box-shadow: var(--focus-ring);
+    }
+
+    #upload:hover::before,
+    #upload:focus-within::before {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .upload-icon::before {
+      content: "+";
+      font-size: 1.875rem;
+    }
+
+    .upload-icon {
+      font-size: 0;
+      transition: transform 180ms ease;
+    }
+
+    #upload:hover .upload-icon {
+      transform: rotate(90deg);
+    }
+
+    .upload-action {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .upload-action:hover,
+    .upload-action:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+      transform: translateY(-2px);
+    }
+
+    .upload-action::after {
+      content: "  \2192";
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+
+    .upload-action:hover::after,
+    .upload-action:focus-visible::after {
+      opacity: 1;
+    }
+
+    .metric-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid transparent;
+    }
+
+    .metric-card::after {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      background: #18a999;
+      content: "";
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 180ms ease;
+    }
+
+    .metric-card:hover,
+    .metric-card:focus-within {
+      border-color: #ccfbf1;
+      transform: translateY(-2px);
+    }
+
+    .metric-card:hover::after,
+    .metric-card:focus-within::after {
+      transform: scaleX(1);
+    }
+
+    .metric-card:nth-child(2)::after {
+      background: #60a5fa;
+    }
+
+    .metric-card:nth-child(3)::after {
+      background: #fbbf24;
+    }
+
+    .metric-card:nth-child(4)::after {
+      background: #f87171;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    tbody tr:hover {
+      background: #f0fdfa;
+    }
+
+    tbody tr td:first-child::before {
+      color: #18a999;
+      content: "\2022";
+      margin-right: 0.5rem;
+    }
+
+    @media (max-width: 767px) {
+      header .rounded-lg {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.75rem;
+      }
+
+      #upload {
+        padding: 1.5rem;
+      }
+
+      #upload::before {
+        display: none;
+      }
+
+      tbody tr td {
+        white-space: nowrap;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .metric-card:first-child {
+        background: linear-gradient(135deg, #ffffff 75%, #ecfdf5);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
 
-<body class="min-h-screen bg-cloud text-ink">
+<body class="app-shell min-h-screen bg-cloud text-ink">
 
   <!-- Header -->
   <header class="border-b bg-white">
@@ -90,11 +327,10 @@
     </section>
 
     <!-- Upload Presentation Area -->
-    <section id="upload" class="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-8 text-center">
+    <section id="upload" class="upload-panel rounded-2xl border-2 border-dashed border-slate-300 bg-white p-8 text-center">
       <div class="mx-auto max-w-xl">
 
-        <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-teal-50 text-3xl text-signal">
-          +
+        <div class="upload-icon mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-teal-50 text-3xl text-signal">
         </div>
 
         <h2 class="text-xl font-bold">
@@ -105,7 +341,7 @@
           Select an Nginx or Apache log file for processing.
         </p>
 
-        <div class="mt-5 inline-block rounded-lg bg-signal px-5 py-3 font-bold text-white">
+        <div class="upload-action mt-5 inline-block rounded-lg bg-signal px-5 py-3 font-bold text-white" role="button" tabindex="0">
           Choose Log File
         </div>
 
@@ -117,27 +353,27 @@
     </section>
 
     <!-- Summary Cards -->
-    <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <section class="summary-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 
-      <article class="rounded-xl bg-white p-5 shadow-sm">
+      <article class="metric-card rounded-xl bg-white p-5 shadow-sm">
         <p class="text-sm text-slate-500">Requests Processed</p>
         <p class="mt-2 text-3xl font-black">--</p>
         <p class="mt-2 text-xs text-slate-400">Waiting for data</p>
       </article>
 
-      <article class="rounded-xl bg-white p-5 shadow-sm">
+      <article class="metric-card rounded-xl bg-white p-5 shadow-sm">
         <p class="text-sm text-slate-500">Average Latency</p>
         <p class="mt-2 text-3xl font-black">--</p>
         <p class="mt-2 text-xs text-slate-400">Waiting for data</p>
       </article>
 
-      <article class="rounded-xl bg-white p-5 shadow-sm">
+      <article class="metric-card rounded-xl bg-white p-5 shadow-sm">
         <p class="text-sm text-slate-500">P95 Latency</p>
         <p class="mt-2 text-3xl font-black">--</p>
         <p class="mt-2 text-xs text-slate-400">Waiting for data</p>
       </article>
 
-      <article class="rounded-xl bg-white p-5 shadow-sm">
+      <article class="metric-card rounded-xl bg-white p-5 shadow-sm">
         <p class="text-sm text-slate-500">Malformed Lines</p>
         <p class="mt-2 text-3xl font-black">--</p>
         <p class="mt-2 text-xs text-slate-400">Waiting for data</p>
