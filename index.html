@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>LogPulse | Web Server Log Analyser</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: "#102a43",
+            signal: "#18a999",
+            cloud: "#f4f7f9"
+          }
+        }
+      }
+    };
+  </script>
+</head>
+
+<body class="min-h-screen bg-cloud text-ink">
+
+  <!-- Header -->
+  <header class="border-b bg-white">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+
+      <a href="#" class="text-xl font-black tracking-tight">
+        Log<span class="text-signal">Pulse</span>
+      </a>
+
+      <nav class="hidden items-center gap-6 text-sm font-semibold md:flex">
+        <details class="group relative">
+          <summary class="flex cursor-pointer list-none items-center gap-1 text-signal">
+            Overview
+            <span class="text-xs transition-transform group-open:rotate-180">&#9662;</span>
+          </summary>
+          <div class="absolute left-0 top-full z-10 mt-3 w-44 rounded-lg border border-slate-200 bg-white p-2 shadow-lg">
+            <a href="#overview" class="block rounded-md px-3 py-2 text-slate-600 hover:bg-cloud hover:text-ink">Dashboard</a>
+            <a href="#upload" class="block rounded-md px-3 py-2 text-slate-600 hover:bg-cloud hover:text-ink">Upload log</a>
+          </div>
+        </details>
+
+        <details class="group relative">
+          <summary class="flex cursor-pointer list-none items-center gap-1 text-signal hover:text-ink">
+            Reports
+            <span class="text-xs transition-transform group-open:rotate-180">&#9662;</span>
+          </summary>
+          <div class="absolute right-0 top-full z-10 mt-3 w-44 rounded-lg border border-slate-200 bg-white p-2 shadow-lg">
+            <a href="#reports" class="block rounded-md px-3 py-2 text-slate-600 hover:bg-cloud hover:text-ink">Top endpoints</a>
+            <a href="#reports" class="block rounded-md px-3 py-2 text-slate-600 hover:bg-cloud hover:text-ink">Export report</a>
+          </div>
+        </details>
+      </nav>
+
+      <div class="rounded-lg bg-ink px-4 py-2 text-sm font-bold text-white">
+        Admin Console
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="overview" class="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+
+    <!-- Introduction -->
+    <section class="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+      <div>
+        <p class="mb-2 text-sm font-bold uppercase tracking-widest text-signal">
+          DevOps observability
+        </p>
+
+        <h1 class="text-3xl font-black sm:text-4xl">
+          Web Server Log Analyser
+        </h1>
+
+        <p class="mt-2 max-w-2xl text-slate-600">
+          Analyse Nginx and Apache access logs with a clear and responsive dashboard.
+        </p>
+      </div>
+
+      <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <span class="mr-2 inline-block h-2 w-2 rounded-full bg-emerald-500"></span>
+        Processing engine online
+      </div>
+    </section>
+
+    <!-- Upload Presentation Area -->
+    <section id="upload" class="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-8 text-center">
+      <div class="mx-auto max-w-xl">
+
+        <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-teal-50 text-3xl text-signal">
+          +
+        </div>
+
+        <h2 class="text-xl font-bold">
+          Upload an access log
+        </h2>
+
+        <p class="mt-2 text-sm text-slate-500">
+          Select an Nginx or Apache log file for processing.
+        </p>
+
+        <div class="mt-5 inline-block rounded-lg bg-signal px-5 py-3 font-bold text-white">
+          Choose Log File
+        </div>
+
+        <p class="mt-3 text-xs text-slate-400">
+          Supported formats: .log and .txt
+        </p>
+
+      </div>
+    </section>
+
+    <!-- Summary Cards -->
+    <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+      <article class="rounded-xl bg-white p-5 shadow-sm">
+        <p class="text-sm text-slate-500">Requests Processed</p>
+        <p class="mt-2 text-3xl font-black">--</p>
+        <p class="mt-2 text-xs text-slate-400">Waiting for data</p>
+      </article>
+
+      <article class="rounded-xl bg-white p-5 shadow-sm">
+        <p class="text-sm text-slate-500">Average Latency</p>
+        <p class="mt-2 text-3xl font-black">--</p>
+        <p class="mt-2 text-xs text-slate-400">Waiting for data</p>
+      </article>
+
+      <article class="rounded-xl bg-white p-5 shadow-sm">
+        <p class="text-sm text-slate-500">P95 Latency</p>
+        <p class="mt-2 text-3xl font-black">--</p>
+        <p class="mt-2 text-xs text-slate-400">Waiting for data</p>
+      </article>
+
+      <article class="rounded-xl bg-white p-5 shadow-sm">
+        <p class="text-sm text-slate-500">Malformed Lines</p>
+        <p class="mt-2 text-3xl font-black">--</p>
+        <p class="mt-2 text-xs text-slate-400">Waiting for data</p>
+      </article>
+
+    </section>
+
+    <!-- Dashboard Panels -->
+    <section class="grid gap-6 lg:grid-cols-3">
+
+      <!-- Status Chart Placeholder -->
+      <article class="rounded-xl bg-white p-5 shadow-sm lg:col-span-2">
+
+        <div class="mb-5">
+          <h2 class="font-bold">
+            HTTP Status Distribution
+          </h2>
+
+          <p class="text-sm text-slate-500">
+            Status code results will appear here.
+          </p>
+        </div>
+
+        <div class="flex h-64 items-end justify-around gap-4 rounded-lg bg-slate-50 p-6">
+
+          <div class="flex w-16 flex-col items-center gap-2">
+            <div class="h-40 w-full rounded-t-lg bg-signal"></div>
+            <span class="text-sm font-bold">2xx</span>
+          </div>
+
+          <div class="flex w-16 flex-col items-center gap-2">
+            <div class="h-28 w-full rounded-t-lg bg-blue-400"></div>
+            <span class="text-sm font-bold">3xx</span>
+          </div>
+
+          <div class="flex w-16 flex-col items-center gap-2">
+            <div class="h-20 w-full rounded-t-lg bg-amber-400"></div>
+            <span class="text-sm font-bold">4xx</span>
+          </div>
+
+          <div class="flex w-16 flex-col items-center gap-2">
+            <div class="h-10 w-full rounded-t-lg bg-red-400"></div>
+            <span class="text-sm font-bold">5xx</span>
+          </div>
+
+        </div>
+
+      </article>
+
+      <!-- Error Placeholder -->
+      <article class="rounded-xl bg-white p-5 shadow-sm">
+
+        <h2 class="font-bold">
+          Error Spikes
+        </h2>
+
+        <p class="mt-1 text-sm text-slate-500">
+          Detected errors will appear here.
+        </p>
+
+        <div class="mt-6 space-y-4">
+
+          <div class="border-l-4 border-slate-300 pl-3">
+            <p class="font-bold text-slate-600">
+              No data available
+            </p>
+
+            <p class="text-sm text-slate-400">
+              Log analysis results will appear here.
+            </p>
+          </div>
+
+          <div class="border-l-4 border-slate-300 pl-3">
+            <p class="font-bold text-slate-600">
+              No latency alerts
+            </p>
+
+            <p class="text-sm text-slate-400">
+              Latency information will appear here.
+            </p>
+          </div>
+
+        </div>
+
+      </article>
+
+    </section>
+
+    <!-- Reports Table -->
+    <section id="reports" class="overflow-hidden rounded-xl bg-white shadow-sm">
+
+      <div class="flex flex-col justify-between gap-3 border-b p-5 sm:flex-row sm:items-center">
+
+        <div>
+          <h2 class="font-bold">
+            Top Requested Endpoints
+          </h2>
+
+          <p class="text-sm text-slate-500">
+            Endpoint statistics will appear here.
+          </p>
+        </div>
+
+        <div class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-bold text-slate-400">
+          Export Report
+        </div>
+
+      </div>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full min-w-[600px] text-left text-sm">
+
+          <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+            <tr>
+              <th class="px-5 py-3">Endpoint</th>
+              <th class="px-5 py-3">Requests</th>
+              <th class="px-5 py-3">Average Latency</th>
+              <th class="px-5 py-3">Error Rate</th>
+            </tr>
+          </thead>
+
+          <tbody class="divide-y">
+
+            <tr>
+              <td class="px-5 py-4 font-mono text-slate-400">No data</td>
+              <td class="px-5 py-4 text-slate-400">--</td>
+              <td class="px-5 py-4 text-slate-400">--</td>
+              <td class="px-5 py-4 text-slate-400">--</td>
+            </tr>
+
+            <tr>
+              <td class="px-5 py-4 font-mono text-slate-400">No data</td>
+              <td class="px-5 py-4 text-slate-400">--</td>
+              <td class="px-5 py-4 text-slate-400">--</td>
+              <td class="px-5 py-4 text-slate-400">--</td>
+            </tr>
+
+            <tr>
+              <td class="px-5 py-4 font-mono text-slate-400">No data</td>
+              <td class="px-5 py-4 text-slate-400">--</td>
+              <td class="px-5 py-4 text-slate-400">--</td>
+              <td class="px-5 py-4 text-slate-400">--</td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-10 border-t bg-white">
+    <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-sm text-slate-500 sm:flex-row sm:justify-between sm:px-6 lg:px-8">
+
+      <p>
+        LogPulse | Streaming Log Intelligence
+      </p>
+
+      
+
+    </div>
+  </footer>
+
+</body>
+</html>
