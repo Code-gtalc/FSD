@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">LogPulse incident response workspace</title>
+  <desc id="desc">An original abstract illustration of a server pulse and an incident route.</desc>
+  <rect width="1200" height="520" rx="28" fill="#e6fffb"/>
+  <path d="M70 350h170l38-140 52 230 52-190 42 100h190" fill="none" stroke="#0f766e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M650 115h370M650 180h270M650 245h320" stroke="#52606d" stroke-width="18" stroke-linecap="round" opacity=".8"/>
+  <circle cx="1030" cy="370" r="52" fill="#f59e0b"/>
+  <path d="M1030 340v36m0 23v3" stroke="#102a43" stroke-width="12" stroke-linecap="round"/>
+  <text x="70" y="95" fill="#0f766e" font-family="Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="5">LOGPULSE / INCIDENT BRIEF</text>
+</svg>

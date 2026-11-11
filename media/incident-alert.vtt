@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00.000 --> 00:02.000
+<v class="system">System: elevated 5xx responses detected.</v>
+
+00:02.000 --> 00:04.000
+<v class="operator">Operator: opening the incident briefing.</v>
+
+00:04.000 --> 00:06.000
+<v class="system">System: prioritise the checkout endpoint.</v>

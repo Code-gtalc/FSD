@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 900" role="img" aria-labelledby="title desc">
+  <title id="title">Compact LogPulse mobile incident signal</title>
+  <desc id="desc">An original vertical illustration prioritising a warning pulse for a phone user.</desc>
+  <rect width="720" height="900" rx="34" fill="#e6fffb"/>
+  <circle cx="360" cy="340" r="150" fill="#f59e0b"/>
+  <path d="M360 240v170m0 60v8" stroke="#102a43" stroke-width="28" stroke-linecap="round"/>
+  <path d="M105 650h510M160 710h400" stroke="#0f766e" stroke-width="18" stroke-linecap="round"/>
+  <text x="85" y="125" fill="#0f766e" font-family="Arial,sans-serif" font-size="30" font-weight="700" letter-spacing="4">MOBILE SIGNAL</text>
+</svg>

@@ -6,21 +6,8 @@
 
   <title>LogPulse | Web Server Log Analyser</title>
 
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            ink: "#102a43",
-            signal: "#18a999",
-            cloud: "#f4f7f9"
-          }
-        }
-      }
-    };
-  </script>
+  <link rel="stylesheet" href="dist/output.css" />
+  <link rel="stylesheet" href="styles.css" />
 
   <style>
     /* Custom selectors complement the utility classes used by the dashboard. */
@@ -96,8 +83,24 @@
       width: 100%;
     }
 
+    nav summary:hover,
+    nav summary:focus-visible,
     nav details[open] summary {
-      color: #102a43;
+      color: var(--accent) !important;
+    }
+
+    nav details > div {
+      background: var(--panel-bg);
+    }
+
+    nav details > div a {
+      color: var(--nav-item) !important;
+    }
+
+    nav details > div a:hover,
+    nav details > div a:focus-visible {
+      color: #ffffff !important;
+      background: var(--menu-hover-bg) !important;
     }
 
     #upload {
@@ -294,8 +297,29 @@
         </details>
       </nav>
 
-      <div class="rounded-lg bg-ink px-4 py-2 text-sm font-bold text-white">
-        Admin Console
+      <div class="header-actions">
+        <div class="accessibility-menu">
+          <input id="accessibility-toggle" type="checkbox" aria-label="Open accessibility options" />
+          <label class="accessibility-trigger" for="accessibility-toggle">
+            <span class="hamburger-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span class="sr-only">Accessibility options</span>
+          </label>
+          <div class="mode-controls" aria-label="Display preferences">
+            <label class="mode-toggle">
+              <input id="theme-toggle" type="checkbox" aria-label="Use dark mode" />
+              <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+              <span class="toggle-label">Dark</span>
+            </label>
+            <label class="mode-toggle">
+              <input id="motion-toggle" type="checkbox" aria-label="Reduce motion" />
+              <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+              <span class="toggle-label">Reduce motion</span>
+            </label>
+          </div>
+        </div>
+        <div class="rounded-lg bg-ink px-4 py-2 text-sm font-bold text-white">
+          Admin Console
+        </div>
       </div>
 
     </div>
@@ -349,6 +373,52 @@
           Supported formats: .log and .txt
         </p>
 
+      </div>
+    </section>
+
+    <!-- Context-aware media briefing -->
+    <section class="media-briefing rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="briefing-title">
+      <div class="briefing-copy">
+        <div>
+          <p class="mb-2 text-sm font-bold uppercase tracking-widest text-signal">Context: incident handover</p>
+          <h2 id="briefing-title" class="text-2xl font-black">Know what needs attention before you open the logs.</h2>
+          <p class="screen-reader-note mt-3 text-slate-600">This briefing gives an on-call operator a fast visual signal, then a short captioned audio update. On a narrow phone, the picture changes to a warning-first crop to save attention.</p>
+          <p class="mt-4 text-sm text-slate-500">
+            <span class="motion-cue">The pulse cue is safe to pause.</span>
+            <span class="static-cue">Reduced-motion mode keeps the warning visible without movement.</span>
+            <span class="hover-tip ml-2 font-semibold text-signal">Keyboard users can tab through every control.</span>
+          </p>
+        </div>
+        <figure class="incident-figure">
+          <picture class="dark-theme-image">
+            <source media="(max-width: 30rem)" srcset="media/incident-phone-low.svg" />
+            <source media="(max-width: 47.99rem), (orientation: portrait)" srcset="media/incident-phone.svg" />
+            <img src="media/incident-wide.svg" alt="Abstract server pulse with an elevated incident warning" decoding="async" />
+          </picture>
+          <picture class="light-theme-image">
+            <source media="(max-width: 30rem)" srcset="media/incident-phone-low-light.svg" />
+            <source media="(max-width: 47.99rem), (orientation: portrait)" srcset="media/incident-phone-light.svg" />
+            <img src="media/incident-wide-light.svg" alt="" aria-hidden="true" decoding="async" />
+          </picture>
+          <figcaption class="sr-only">Original LogPulse incident signal artwork.</figcaption>
+        </figure>
+      </div>
+      <div class="mt-6 grid gap-4 md:grid-cols-2">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <h3 class="font-bold">Captioned handover</h3>
+          <p class="mt-1 text-sm text-slate-500">A lightweight original alert cue with speaker-aware WebVTT captions.</p>
+          <audio class="brief-video mt-4 w-full" controls preload="metadata">
+            <source src="media/incident-alert.wav" type="audio/wav" />
+            <track kind="captions" src="media/incident-alert.vtt" srclang="en" label="English captions" default />
+            Your browser does not support the audio briefing.
+          </audio>
+        </div>
+        <div class="briefing-card rounded-xl border border-slate-200 bg-white p-4">
+          <label class="flex cursor-pointer items-start gap-3">
+            <input type="checkbox" class="mt-1 h-4 w-4" />
+            <span><span class="block font-bold">Mark checkout as priority</span><span class="mt-1 block text-sm text-slate-500">CSS-only state keeps the selected handover visible.</span></span>
+          </label>
+        </div>
       </div>
     </section>
 
@@ -460,6 +530,31 @@
 
       </article>
 
+    </section>
+
+    <!-- CSS-only filtering and validation -->
+    <section class="grid gap-6 lg:grid-cols-3">
+      <form class="filter-panel rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2" aria-labelledby="filter-title">
+        <h2 id="filter-title" class="font-bold">Focus the handover</h2>
+        <p class="filter-note mt-1 text-sm">Choose a signal to filter the evidence list without JavaScript.</p>
+        <div class="mt-4 grid gap-3 sm:grid-cols-3">
+          <label class="briefing-card rounded-lg border border-slate-200 p-3 text-sm"><input type="radio" name="signal" class="mr-2" />5xx failures</label>
+          <label class="briefing-card rounded-lg border border-slate-200 p-3 text-sm"><input type="radio" name="signal" class="mr-2" />Slow requests</label>
+          <label class="briefing-card rounded-lg border border-slate-200 p-3 text-sm"><input type="radio" name="signal" class="mr-2" />Clean traffic</label>
+        </div>
+        <ul class="mt-5 grid gap-2 text-sm">
+          <li class="filter-row rounded-lg bg-slate-50 p-3">5xx failures · checkout-api · 12.4%</li>
+          <li class="filter-row rounded-lg bg-slate-50 p-3">Slow requests · search-api · 842 ms p95</li>
+          <li class="filter-row rounded-lg bg-slate-50 p-3">Clean traffic · assets · 99.8% 2xx</li>
+        </ul>
+      </form>
+
+      <form class="contact-form rounded-xl border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="contact-title">
+        <h2 id="contact-title" class="font-bold">Send to on-call</h2>
+        <label class="mt-4 block text-sm font-semibold" for="oncall-email">On-call email</label>
+        <input id="oncall-email" class="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2" type="email" placeholder="ops@example.com" required />
+        <button class="mt-4 rounded-lg bg-signal px-4 py-2 font-bold text-white" type="submit">Prepare handover</button>
+      </form>
     </section>
 
     <!-- Reports Table -->
