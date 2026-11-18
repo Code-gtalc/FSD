@@ -1,6 +1,6 @@
 # LogPulse — CSC413-8 Lab Exercise 2
 
-LogPulse is a CSS-only web server log analyser dashboard. The media briefing is designed for an on-call operator who needs to prioritise an incident quickly, not for a generic gallery.
+LogPulse is an interactive web server log analyser dashboard. It helps an on-call operator prioritise incidents by parsing Nginx/Apache-style access logs, calculating latency and error patterns, and retaining the latest report locally.
 
 ## Run it
 
@@ -9,7 +9,26 @@ npm install
 npm run build:css
 ```
 
-Open `index.html` in the latest Google Chrome. No JavaScript, script tag, inline event handler, or JavaScript library is used.
+Open `index.html` in the latest Google Chrome through a local web server for full API support. The app uses browser native APIs and does not require a backend or third-party JavaScript library.
+
+## JavaScript and Web API implementation
+
+- **Objects, arrays, `Set`/`Map` and events:** `app.js` models analysis records as objects, processes line arrays, uses `Map` for status and endpoint aggregation, and handles file, form, preference and button events.
+- **Asynchronous programming:** files are read through `File.stream()` in small chunks, while IndexedDB transactions and Web Worker messages use promises/events so the interface remains responsive even for very large logs.
+- **Local Storage API:** the dark-mode and reduced-motion preferences persist after closing the browser.
+- **Session Storage API:** the selected handover filter and last source are retained for the current tab.
+- **IndexedDB API:** analysis records are added, retrieved on startup, updated and deleted through the `analyses` object store.
+- **Geolocation API:** the location control requests permission and reports coordinates or denied/unavailable states.
+- **Web Workers API:** log aggregation and the 50,000-record stress test run in a background worker.
+- **Clipboard API:** the dashboard copies a concise incident summary for handover or ticket creation.
+
+The worker performs deeper combined-log analysis: it extracts hourly traffic, peak error hours, unique endpoints and client IPs, bot traffic, transferred bytes, HTTP status by endpoint, and latency bucket data when latency fields are present. It parses combined Nginx/Apache access-log lines and uses bounded `Map` structures and counters rather than retaining every large-log line or latency value.
+
+Large files are streamed through `File.stream()` and `TextDecoderStream`, with a short fallback for browsers that do not provide streaming. Chunked processing means a 3.3 GB file can be analysed without loading its complete contents into JavaScript memory.
+
+The evidence filter can show 5xx failures, slow requests or clean traffic. **Reset to default view** unchecks the active filter, removes the Session Storage filter value and restores all evidence rows.
+
+The APIs interact through one workflow: a file is processed by the worker, the resulting object is saved in IndexedDB, the current filter is kept in session storage, and display preferences remain in local storage. All storage, permission and malformed-input failures are surfaced in the interface.
 
 ## Context matrix (updated 2026-11-11)
 
@@ -31,16 +50,16 @@ This page uses both query types because they answer different layout questions:
 - **`@container`** responds to the width of a component's own containing block. The field briefing uses it to switch between its text-and-image grid and stacked layout when the briefing panel itself becomes narrow. This is the right tool for reusable components that may appear in different column widths.
 - **`@media`** responds to the viewport or user environment. The page uses it for phone-sized navigation, touch/pointer behavior, portrait orientation, print output, color scheme and reduced-motion preferences. This is the right tool when the whole page or the user's device/OS context should change.
 
-Use a container query for component layout and a media query for viewport-level or accessibility behavior; neither should be used as a substitute for the other. The light/dark and reduced-motion switches are CSS-only controls using `:has()` and do not require JavaScript.
+Use a container query for component layout and a media query for viewport-level or accessibility behavior; neither should be used as a substitute for the other. CSS still provides the immediate light/dark and reduced-motion presentation, while JavaScript persists those preferences.
 
-## CSS-only controls
+## Native controls and preferences
 
-- **Theme switch:** The Dark checkbox changes page variables and swaps the briefing artwork between light and dark `<picture>` elements.
-- **Reduced-motion switch:** The checkbox disables transitions and animations and replaces the animated cue with its static explanation.
+- **Theme switch:** The Dark checkbox changes page variables and swaps the briefing artwork between light and dark `<picture>` elements. JavaScript persists the setting in local storage.
+- **Reduced-motion switch:** The checkbox disables transitions and animations and replaces the animated cue with its static explanation. JavaScript persists the setting in local storage.
 - **Mobile accessibility menu:** A native checkbox controls the hamburger menu with `:checked`; the controls remain inline on desktop.
-- **Email validation:** `required` and `:user-invalid` style only the email field. No generated success or error messages are inserted while typing.
+- **Email validation:** `required` and `:user-invalid` style the email field before a handover is prepared.
 
-All controls are native HTML inputs and labels, so they remain keyboard accessible without JavaScript. The browser's current page state is intentionally not persisted after a reload.
+All controls are native HTML inputs, labels and buttons, so they remain keyboard accessible. Preference and report state is persisted only through the documented browser storage APIs.
 
 ## Technical selector map
 
@@ -49,11 +68,14 @@ All controls are native HTML inputs and labels, so they remain keyboard accessib
 - **Pseudo-classes:** `:has()`, `:checked`, `:focus-visible`, `:focus-within`, `:user-invalid`, `:nth-child()`, and `:not()`.
 - **Pseudo-elements:** `::before`, `::after`, `::cue`, `::marker`, and `::selection`.
 
-## Completed challenges
+## Completed implementation challenges
 
 1. **C2 — Print-ready document:** `@media print` hides navigation, upload controls, media and forms, avoids card breaks, and prints report links using `attr(href)`.
-2. **C5 — CSS-only form feedback:** the on-call email field uses `required` and `:user-invalid` for field-level styling. There is no JavaScript submit handler.
-3. **CSS-only preferences:** the header provides light/dark and reduced-motion switches using native checkboxes and `:has()` state selectors.
+2. **C5 — Native form feedback:** the on-call email field uses `required` and `:user-invalid` for field-level styling, and JavaScript prevents submission and prepares a status message.
+3. **Persistent preferences:** the header provides light/dark and reduced-motion switches using native checkboxes, `:has()` state selectors and Local Storage.
+4. **Large-file processing:** access logs are decoded and processed incrementally in a Web Worker.
+5. **Operational insight:** the worker reports hourly peaks, error peaks, top clients, bot traffic, transferred bytes and endpoint status distribution.
+6. **Incident handover:** the Clipboard API copies a concise text summary for tickets or live handovers.
 
 ## Media assets and credits
 
@@ -69,3 +91,13 @@ If replacing these with stock media, use openly licensed sources such as [Unspla
 ## Browser notes
 
 Chrome is the reference browser. Current Firefox and Safari support the main media queries and native controls, but `::cue()` speaker selectors and some newer range/container-query combinations should be checked in Chrome during the walkthrough.
+
+## Test checklist
+
+- **Persistent preferences:** enable Dark or Reduce motion, close and reopen the browser, and confirm the preference remains selected.
+- **Session filter:** select an evidence filter, reload within the same tab, and confirm it is restored. Open another tab and confirm session state is not shared.
+- **IndexedDB CRUD:** process a log, close and reopen the application to verify automatic retrieval, use the browser database tools to update/delete records if required, and retry startup.
+- **Location:** grant permission and confirm coordinates appear; deny permission and confirm the denied state remains visible.
+- **Worker:** run the 50,000-record stress test and confirm the page remains responsive while `worker-status` reports completion.
+- **Large log:** choose `access.log`, confirm the status changes to chunked processing, and verify malformed-line count and deep-analysis cards after completion.
+- **Clipboard:** copy the report summary and confirm it is usable as plain text; deny clipboard permission to verify error handling.

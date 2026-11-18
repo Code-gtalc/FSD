@@ -44,5 +44,44 @@
 > Remove the AI usage section from the readme and update AI_LOG.md instead accordingly
 
 ### Tasks undertaken
+
 - Removed the AI usage section from `README.md`.
 - Consolidated the implementation history, media guidance, validation, and rejected approach in this file.
+
+## 2026-11-18
+
+### Prompt
+> Add the js components as per the md file
+
+### Tasks undertaken
+- Added `app.js` and connected it to the existing LogPulse dashboard.
+- Implemented log-file and sample-data processing with validation and clear error states.
+- Added Local Storage preferences, Session Storage filter state, IndexedDB report persistence, Geolocation permission handling and Web Worker analysis.
+- Added endpoint reporting, status bars, export, location feedback and a 50,000-record worker stress test.
+- Updated the README to document the JavaScript concepts and required Web APIs.
+- Ran `node --check app.js` and `npm.cmd run build:css` successfully.
+
+## 2026-11-18
+
+### Prompt
+> Rework the web worker for deeper analysis of the current data. Also add an API relevant to the work being done by the webpage
+
+### Tasks undertaken
+- Reworked the Web Worker parser for combined Nginx/Apache access-log format.
+- Added hourly traffic, peak-error, client-IP, bot, byte, endpoint-status, and latency-bucket aggregation.
+- Replaced unbounded latency-line retention with bounded bucket/count aggregation suitable for very large logs.
+- Added deep-analysis and top-client dashboard panels.
+- Added the Clipboard API for copying an operational incident summary.
+- Added clipboard unavailable/permission-denied handling and documentation.
+
+## 2026-11-18
+
+### Prompt
+> Update the AI log and the readme
+
+### Tasks undertaken
+- Documented the streaming file workflow and 3.3 GB access-log handling in `README.md`.
+- Added the reset-filter behavior and its Session Storage interaction to the implementation documentation.
+- Documented combined Nginx/Apache parsing, deep worker insights, Clipboard API behavior and browser error handling.
+- Expanded the README test checklist for persistent preferences, tab session behavior, IndexedDB, geolocation, Web Worker responsiveness and clipboard permissions.
+- Updated this AI log with the new implementation and documentation scope.
