@@ -1,0 +1,18 @@
+{
+  "name": "LogPulse Incident Field Notes",
+  "short_name": "LogPulse",
+  "description": "Offline-ready incident analysis and operational field handovers.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#102a43",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

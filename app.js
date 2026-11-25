@@ -131,6 +131,7 @@ function createWorker() {
       result = {
         total: 0, valid: 0, malformed: 0, bytes: 0, botRequests: 0,
         status: new Map([['2xx', 0], ['3xx', 0], ['4xx', 0], ['5xx', 0]]),
+        errorCodes: new Map(),
         endpoints: new Map(), methods: new Set(), clients: new Map(),
         hourly: new Map(), latencyBuckets: new Map([
           ['<100ms', 0], ['100-499ms', 0], ['500-999ms', 0],
@@ -139,7 +140,7 @@ function createWorker() {
       };
     };
     const addLines = (lines) => {
-      const pattern = /^(\S+)\s+\S+\s+\S+\s+\[([^\]]+)\]\s+"(\S+)\s+([^"]*?)\s+HTTP\/[^"]+"\s+(\d{3})\s+(\S+)\s+"([^"]*)"\s+"([^"]*)"(?:\s+(\S+))?/;
+      const pattern = /^(\\S+)\\s+\\S+\\s+\\S+\\s+\\[([^\\]]+)\\]\\s+"(\\S+)\\s+([^"]*?)\\s+HTTP\\/[^"]+"\\s+(\\d{3})\\s+(\\S+)\\s+"([^"]*)"\\s+"([^"]*)"(?:\\s+(\\S+))?/;
       lines.forEach((line) => {
         result.total += 1;
         const match = line.match(pattern);
@@ -156,7 +157,7 @@ function createWorker() {
         result.clients.set(client, (result.clients.get(client) || 0) + 1);
         if (/bot|crawler|spider/i.test(userAgent)) result.botRequests += 1;
 
-        const hourMatch = timestamp.match(/(\d{2})\/([A-Za-z]{3})\/(\d{4}):(\d{2})/);
+        const hourMatch = timestamp.match(/(\\d{2})\\/([A-Za-z]{3})\\/(\\d{4}):(\\d{2})/);
         const hourKey = hourMatch ? hourMatch[3] + '-' + hourMatch[2] + '-' + hourMatch[1] + ' ' + hourMatch[4] + ':00' : 'unknown';
         const hourly = result.hourly.get(hourKey) || { requests: 0, errors: 0 };
         hourly.requests += 1;
@@ -174,6 +175,7 @@ function createWorker() {
         }
         const bucket = code < 300 ? '2xx' : code < 400 ? '3xx' : code < 500 ? '4xx' : '5xx';
         result.status.set(bucket, result.status.get(bucket) + 1);
+        if (code >= 400) result.errorCodes.set(code, (result.errorCodes.get(code) || 0) + 1);
         const entry = result.endpoints.get(endpoint) || { requests: 0, latency: 0, latencyCount: 0, errors: 0, slow: 0, status: new Map() };
         entry.requests += 1;
         if (latency > 0) {
@@ -215,6 +217,7 @@ function createWorker() {
         p95,
         bytes: result.bytes,
         status: Object.fromEntries(result.status),
+        errorCodes: Object.fromEntries(result.errorCodes),
         methods: Array.from(result.methods),
         botRequests: result.botRequests,
         topClients,
@@ -316,12 +319,23 @@ function renderAnalysis(analysis) {
   setText('#metric-average', analysis.analysisDepth?.hasLatencyData ? `${Math.round(analysis.average)} ms` : 'N/A');
   setText('#metric-p95', analysis.analysisDepth?.hasLatencyData ? `${Math.round(analysis.p95)} ms` : 'N/A');
   setText('#metric-malformed', analysis.malformed.toLocaleString());
+  setText('#status-chart-title', 'HTTP Status Distribution');
+  setText('#status-chart-description', 'Status code results are calculated in a Web Worker.');
+  setText('#endpoint-title', 'Top Requested Endpoints');
+  setText('#endpoint-analysis-context', analysis.sourceName
+    ? `Access-log analysis · ${analysis.sourceName}`
+    : 'Access-log endpoint statistics.');
+  setText('#endpoint-name-heading', 'Endpoint');
+  setText('#endpoint-count-heading', 'Requests');
+  setText('#endpoint-latency-heading', 'Average Latency');
+  setText('#endpoint-errors-heading', 'Error Rate');
 
   const max = Math.max(...Object.values(analysis.status), 1);
   document.querySelectorAll('.status-bar').forEach((bar) => {
     const count = analysis.status[bar.dataset.status] || 0;
     bar.style.height = `${Math.max(4, Math.round((count / max) * 160))}px`;
     bar.title = `${bar.dataset.status}: ${count}`;
+    bar.setAttribute('aria-label', `${bar.dataset.status}: ${count}`);
   });
 
   const rows = analysis.endpoints.slice(0, 5).map((row) => `
@@ -336,10 +350,15 @@ function renderAnalysis(analysis) {
   setText('.filter-row[data-signal="slow"]', `Slow requests · ${analysis.p95 >= 800 ? 'p95 exceeds 800 ms' : 'within target'}`);
   setText('.filter-row[data-signal="clean"]', `Clean traffic · ${analysis.status['2xx']} successful requests`);
   const errorCount = (analysis.status['4xx'] || 0) + (analysis.status['5xx'] || 0);
+  const errorCodes = Object.entries(analysis.errorCodes || {})
+    .sort((first, second) => Number(first[0]) - Number(second[0]))
+    .map(([code, count]) => `${code} × ${count.toLocaleString()}`)
+    .join(', ');
   $('#error-spikes').innerHTML = `
     <div class="border-l-4 border-red-400 pl-3">
       <p class="font-bold">${errorCount ? `${errorCount.toLocaleString()} HTTP errors` : 'No HTTP error spike'}</p>
       <p class="text-sm text-slate-500">${analysis.status['4xx']} client errors and ${analysis.status['5xx']} server errors.</p>
+      <p class="text-sm text-slate-500">${errorCodes ? `HTTP codes: ${errorCodes}` : 'No individual HTTP error codes.'}</p>
     </div>
     <div class="border-l-4 border-amber-400 pl-3">
       <p class="font-bold">${analysis.peakErrorHour?.hour || 'No hourly peak'}</p>
@@ -355,9 +374,204 @@ function renderAnalysis(analysis) {
     <div class="rounded-lg bg-slate-50 p-3"><p class="text-xs text-slate-500">Transferred bytes</p><p class="mt-1 text-sm font-black">${formatBytes(analysis.bytes || 0)}</p></div>
     <div class="rounded-lg bg-slate-50 p-3"><p class="text-xs text-slate-500">Top endpoint</p><p class="mt-1 truncate text-sm font-black" title="${escapeHtml(topEndpoint?.endpoint || 'N/A')}">${escapeHtml(topEndpoint?.endpoint || 'N/A')}</p></div>`;
   setText('#deep-analysis-status', `${analysis.methods.join(', ') || 'Unknown'} methods; ${topEndpoint ? `${topEndpoint.requests.toLocaleString()} requests to the busiest endpoint.` : 'No endpoint data.'}`);
+  setText('#top-clients-context', 'Largest source IP activity in this log.');
   $('#top-clients').innerHTML = (analysis.topClients || []).map((client) =>
     `<li class="flex justify-between gap-3 rounded-lg bg-slate-50 p-2"><span class="font-mono">${escapeHtml(client.client)}</span><strong>${client.requests.toLocaleString()}</strong></li>`
   ).join('') || '<li class="text-slate-500">No client data available.</li>';
+}
+
+function incidentTrafficSnapshot(record) {
+  const saved = record.trafficSnapshot;
+  if (saved && typeof saved === 'object' && !Array.isArray(saved)) return saved;
+  if (typeof saved === 'string' && saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+      throw new Error('The saved traffic snapshot is not an object.');
+    } catch (error) {
+      console.error('Unable to read the incident traffic snapshot', error);
+    }
+  }
+
+  const notes = String(record.notes || '');
+  const statusMatch = notes.match(/HTTP responses:\s*2xx\s*(\d+),\s*3xx\s*(\d+),\s*4xx\s*(\d+),\s*5xx\s*(\d+)/i);
+  if (!statusMatch) return null;
+  const requestsMatch = notes.match(/(\d+) valid request\(s\);\s*(\d+) malformed line\(s\)/i);
+  const endpointMatch = notes.match(/Top endpoint:\s*(.+?)\s*\(([\d,]+) requests\)/i);
+  const latencyMatch = notes.match(/Average latency\s*([\d,]+)\s*ms;\s*p95\s*([\d,]+)\s*ms/i);
+  const endpoint = endpointMatch ? endpointMatch[1] : null;
+  const valid = requestsMatch ? Number(requestsMatch[1]) : 0;
+  return {
+    valid,
+    malformed: requestsMatch ? Number(requestsMatch[2]) : 0,
+    status: {
+      '2xx': Number(statusMatch[1]),
+      '3xx': Number(statusMatch[2]),
+      '4xx': Number(statusMatch[3]),
+      '5xx': Number(statusMatch[4])
+    },
+    errorCodes: {},
+    average: latencyMatch ? Number(latencyMatch[1].replace(/,/g, '')) : 0,
+    p95: latencyMatch ? Number(latencyMatch[2].replace(/,/g, '')) : 0,
+    bytes: 0,
+    botRequests: 0,
+    methods: [],
+    topClients: [],
+    busiestHour: null,
+    peakErrorHour: null,
+    endpoints: endpoint ? [{
+      endpoint,
+      requests: Number(endpointMatch[2].replace(/,/g, '')),
+      average: latencyMatch ? Number(latencyMatch[1].replace(/,/g, '')) : null,
+      errorRate: 0
+    }] : [],
+    analysisDepth: {
+      hasLatencyData: Boolean(latencyMatch),
+      uniqueEndpoints: endpoint ? 1 : 0,
+      uniqueClients: 0
+    }
+  };
+}
+
+function renderSelectedIncidentTraffic(event) {
+  const { record, analysis } = event.detail || {};
+  if (!record) return;
+  const snapshot = incidentTrafficSnapshot(record);
+  const status = snapshot?.status || {};
+  const statusValues = ['2xx', '3xx', '4xx', '5xx'].map((bucket) => Math.max(0, Number(status[bucket]) || 0));
+  const max = Math.max(...statusValues, 1);
+
+  setText('#status-chart-title', 'Selected Incident · HTTP Status');
+  setText('#status-chart-description', snapshot
+    ? `HTTP response counts saved with ${record.title}.`
+    : `No HTTP response breakdown is stored with ${record.title}.`);
+  document.querySelectorAll('.status-bar').forEach((bar, index) => {
+    const bucket = bar.dataset.status;
+    const count = statusValues[index];
+    bar.style.height = `${count ? Math.max(4, Math.round((count / max) * 160)) : 4}px`;
+    bar.title = `${bucket}: ${count}`;
+    bar.setAttribute('aria-label', `${bucket}: ${count}`);
+  });
+
+  const category = escapeHtml(record.category || 'other');
+  const impact = Math.max(0, Number(record.impactMinutes) || 0);
+  const clientErrors = Number(status['4xx']) || 0;
+  const serverErrors = Number(status['5xx']) || 0;
+  const errorContent = snapshot
+    ? `<div class="border-l-4 border-red-400 pl-3">
+        <p class="font-bold">${(clientErrors + serverErrors).toLocaleString()} HTTP errors · ${escapeHtml(record.title)}</p>
+        <p class="text-sm text-slate-500">${clientErrors.toLocaleString()} client errors and ${serverErrors.toLocaleString()} server errors in the saved log snapshot.</p>
+      <p class="text-sm text-slate-500">${Object.entries(snapshot.errorCodes || {}).filter(([, count]) => Number(count) > 0).sort((first, second) => Number(first[0]) - Number(second[0])).map(([code, count]) => `${escapeHtml(code)} × ${(Number(count) || 0).toLocaleString()}`).join(', ') || 'No individual HTTP error codes were saved.'}</p>
+      </div>
+      <div class="border-l-4 border-amber-400 pl-3">
+        <p class="font-bold">${analysis?.impactAlert ? 'Impact alert' : 'Incident impact'}</p>
+        <p class="text-sm text-slate-500">${impact.toLocaleString()} impact minutes${analysis?.impactAlert ? ' · exceeds the configured threshold' : ''}${snapshot.peakErrorHour?.hour ? ` · peak error hour ${escapeHtml(snapshot.peakErrorHour.hour)}` : ''}.</p>
+      </div>`
+    : `<div class="border-l-4 border-amber-400 pl-3">
+        <p class="font-bold">${escapeHtml(record.title)} · ${category}</p>
+        <p class="text-sm text-slate-500">This handover has no saved HTTP error-code breakdown.</p>
+      </div>
+      <div class="border-l-4 ${analysis?.impactAlert ? 'border-red-400' : 'border-slate-300'} pl-3">
+        <p class="font-bold">${analysis?.impactAlert ? 'Impact alert' : 'Incident impact'}</p>
+        <p class="text-sm text-slate-500">${impact.toLocaleString()} impact minutes${analysis?.impactAlert ? ' · exceeds the configured threshold' : ''}.</p>
+      </div>`;
+  $('#error-spikes').innerHTML = errorContent;
+
+  if (snapshot) {
+    const topEndpoint = snapshot.endpoints?.[0];
+    const uniqueEndpoints = Number(snapshot.analysisDepth?.uniqueEndpoints) || snapshot.endpoints?.length || 0;
+    const uniqueClients = Number(snapshot.analysisDepth?.uniqueClients) || 0;
+    $('#deep-analysis-grid').innerHTML = `
+      <div class="rounded-lg bg-slate-50 p-3"><p class="text-xs text-slate-500">Unique endpoints</p><p class="mt-1 text-xl font-black">${uniqueEndpoints.toLocaleString()}</p></div>
+      <div class="rounded-lg bg-slate-50 p-3"><p class="text-xs text-slate-500">Unique clients</p><p class="mt-1 text-xl font-black">${uniqueClients.toLocaleString()}</p></div>
+      <div class="rounded-lg bg-slate-50 p-3"><p class="text-xs text-slate-500">Busiest hour</p><p class="mt-1 text-sm font-black">${escapeHtml(snapshot.busiestHour?.hour || 'Unknown')} · ${(Number(snapshot.busiestHour?.requests) || 0).toLocaleString()} requests</p></div>
+      <div class="rounded-lg bg-slate-50 p-3"><p class="text-xs text-slate-500">Bot traffic</p><p class="mt-1 text-xl font-black">${(Number(snapshot.botRequests) || 0).toLocaleString()}</p></div>
+      <div class="rounded-lg bg-slate-50 p-3"><p class="text-xs text-slate-500">Transferred bytes</p><p class="mt-1 text-sm font-black">${formatBytes(Number(snapshot.bytes) || 0)}</p></div>
+      <div class="rounded-lg bg-slate-50 p-3"><p class="text-xs text-slate-500">Top endpoint</p><p class="mt-1 truncate text-sm font-black" title="${escapeHtml(topEndpoint?.endpoint || 'N/A')}">${escapeHtml(topEndpoint?.endpoint || 'N/A')}</p></div>`;
+    setText('#deep-analysis-status',
+      `${record.title} · ${snapshot.methods?.join(', ') || 'Method data unavailable'} · saved access-log snapshot.`);
+    setText('#top-clients-context', `Source clients saved with ${record.title}.`);
+    $('#top-clients').innerHTML = (snapshot.topClients || []).map((client) =>
+      `<li class="flex justify-between gap-3 rounded-lg bg-slate-50 p-2"><span class="font-mono">${escapeHtml(client.client)}</span><strong>${(Number(client.requests) || 0).toLocaleString()}</strong></li>`
+    ).join('') || '<li class="text-slate-500">No client data was saved with this incident.</li>';
+    return;
+  }
+
+  const cluster = analysis?.clusterId ? `Cluster ${analysis.clusterId}` : 'No proximity cluster';
+  const location = Number.isFinite(record.latitude) && Number.isFinite(record.longitude)
+    ? `${record.latitude.toFixed(5)}, ${record.longitude.toFixed(5)}`
+    : 'Location pending';
+  const topEndpoint = String(record.notes || '').match(/Top endpoint:\s*(.+?)(?:\.|$)/i)?.[1] || 'Not recorded';
+  $('#deep-analysis-grid').innerHTML = `
+    <div class="rounded-lg bg-slate-50 p-3"><p class="text-xs text-slate-500">Incident category</p><p class="mt-1 text-sm font-black">${category}</p></div>
+    <div class="rounded-lg bg-slate-50 p-3"><p class="text-xs text-slate-500">Impact duration</p><p class="mt-1 text-xl font-black">${impact.toLocaleString()} min</p></div>
+    <div class="rounded-lg bg-slate-50 p-3"><p class="text-xs text-slate-500">Impact alert</p><p class="mt-1 text-sm font-black">${analysis?.impactAlert ? 'Yes' : 'No'}</p></div>
+    <div class="rounded-lg bg-slate-50 p-3"><p class="text-xs text-slate-500">Proximity</p><p class="mt-1 text-sm font-black">${escapeHtml(cluster)}</p></div>
+    <div class="rounded-lg bg-slate-50 p-3"><p class="text-xs text-slate-500">Location</p><p class="mt-1 text-sm font-black">${escapeHtml(location)}</p></div>
+    <div class="rounded-lg bg-slate-50 p-3"><p class="text-xs text-slate-500">Endpoint evidence</p><p class="mt-1 truncate text-sm font-black" title="${escapeHtml(topEndpoint)}">${escapeHtml(topEndpoint)}</p></div>`;
+  setText('#deep-analysis-status', `Selected handover record · ${record.title} · No traffic snapshot is attached.`);
+  setText('#top-clients-context', `Client data for ${record.title}.`);
+  $('#top-clients').innerHTML = '<li class="text-slate-500">No source-client identities were stored with this handover record.</li>';
+}
+
+function renderIncidentEndpointSummary(analysis) {
+  const labels = {
+    '5xx': '5xx errors',
+    latency: 'Latency',
+    availability: 'Availability',
+    capacity: 'Capacity',
+    other: 'Other'
+  };
+  const categories = new Map();
+  (analysis.entries || []).forEach((entry) => {
+    const category = labels[entry.category] ? entry.category : 'other';
+    const summary = categories.get(category) || { count: 0, impactTotal: 0, alerts: 0 };
+    summary.count += 1;
+    summary.impactTotal += Number(entry.impactMinutes) || 0;
+    if (entry.impactAlert) summary.alerts += 1;
+    categories.set(category, summary);
+  });
+
+  setText('#endpoint-title', 'Incident Analysis by Category');
+  setText('#endpoint-analysis-context',
+    `${analysis.total.toLocaleString()} incident notes · grouped from the latest proximity analysis.`);
+  setText('#endpoint-name-heading', 'Incident Category');
+  setText('#endpoint-count-heading', 'Notes');
+  setText('#endpoint-latency-heading', 'Average Impact');
+  setText('#endpoint-errors-heading', 'Impact Alerts');
+  const rows = [...categories.entries()]
+    .sort((first, second) => second[1].count - first[1].count)
+    .map(([category, summary]) => `
+      <tr class="incident-analysis-row" data-incident-category="${escapeHtml(category)}">
+        <td class="px-5 py-4 font-semibold">${escapeHtml(labels[category])}</td>
+        <td class="px-5 py-4">${summary.count.toLocaleString()}</td>
+        <td class="px-5 py-4">${(summary.impactTotal / summary.count).toFixed(1)} min</td>
+        <td class="px-5 py-4">${summary.alerts.toLocaleString()} (${((summary.alerts / summary.count) * 100).toFixed(1)}%)</td>
+      </tr>`).join('');
+  $('#endpoint-table').innerHTML = rows ||
+    '<tr><td class="px-5 py-4 text-slate-500" colspan="4">No incident analysis is available.</td></tr>';
+}
+
+function highlightIncidentEndpoint(event) {
+  const { record, analysis } = event.detail || {};
+  if (!record) return;
+  if (!document.querySelector('.incident-analysis-row') && analysis) {
+    renderIncidentEndpointSummary({ entries: [analysis], total: 1 });
+  }
+  document.querySelectorAll('.incident-analysis-row').forEach((row) => {
+    row.classList.toggle('is-selected', row.dataset.incidentCategory === record.category);
+  });
+  const details = [
+    `Selected incident: ${record.title}`,
+    record.category,
+    analysis?.clusterId ? `cluster ${analysis.clusterId}` : 'not in a proximity cluster',
+    analysis?.impactAlert ? 'impact alert' : 'no impact alert'
+  ];
+  setText('#endpoint-analysis-context', details.join(' · '));
+}
+
+function publishLogAnalysis(analysis) {
+  window.dispatchEvent(new CustomEvent('logpulse:log-analysis', { detail: analysis }));
 }
 
 async function processLog(text, sourceName) {
@@ -368,6 +582,7 @@ async function processLog(text, sourceName) {
   analysis.createdAt = Date.now();
   analysis.sourceName = sourceName;
   renderAnalysis(analysis);
+  publishLogAnalysis(analysis);
   try {
     analysis.id = await saveAnalysis(analysis);
     safelyStore(sessionStorage, 'logpulse-last-source', sourceName);
@@ -388,6 +603,7 @@ function bindUpload() {
       analysis.createdAt = Date.now();
       analysis.sourceName = file.name;
       renderAnalysis(analysis);
+      publishLogAnalysis(analysis);
       analysis.id = await saveAnalysis(analysis);
       safelyStore(sessionStorage, 'logpulse-last-source', file.name);
       showStatus(`${file.name}: ${analysis.valid} requests processed; ${analysis.malformed} malformed line(s).`);
@@ -512,6 +728,20 @@ function bindHandoverForm() {
   });
 }
 
+function bindIncidentVisualisations() {
+  window.addEventListener('logpulse:incident-analysis', (event) => {
+    if (!event.detail.total) {
+      if (state.analysis) renderAnalysis(state.analysis);
+      return;
+    }
+    renderIncidentEndpointSummary(event.detail);
+  });
+  window.addEventListener('logpulse:incident-selected', (event) => {
+    highlightIncidentEndpoint(event);
+    renderSelectedIncidentTraffic(event);
+  });
+}
+
 async function initialise() {
   loadPreferences();
   bindPreferences();
@@ -522,6 +752,7 @@ async function initialise() {
   bindExport();
   bindClipboard();
   bindHandoverForm();
+  bindIncidentVisualisations();
   createWorker();
   try {
     state.database = await openDatabase();

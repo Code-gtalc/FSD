@@ -505,6 +505,26 @@ body:has(#theme-toggle:checked) .light-theme-image {
     background: var(--subtle-bg) !important;
   }
 
+  body:has(#theme-toggle:checked) .bg-slate-100,
+  body:has(#theme-toggle:not(:checked)) .bg-slate-100 {
+    background: var(--subtle-bg) !important;
+    color: var(--subtle-text) !important;
+  }
+
+  body:has(#theme-toggle:checked) input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+  body:has(#theme-toggle:checked) textarea,
+  body:has(#theme-toggle:checked) select {
+    color: var(--ink);
+    color-scheme: dark;
+    background-color: var(--page-bg);
+  }
+
+  body:has(#theme-toggle:checked) input::placeholder,
+  body:has(#theme-toggle:checked) textarea::placeholder {
+    color: var(--subtle-muted);
+    opacity: 1;
+  }
+
   body:has(#theme-toggle:not(:checked)) .text-slate-400,
   body:has(#theme-toggle:not(:checked)) .text-slate-500,
   body:has(#theme-toggle:not(:checked)) .text-slate-600,
@@ -766,5 +786,225 @@ body:has(#theme-toggle:not(:checked)) #reports tbody tr:hover td {
 
   .reports-link::after {
     content: " — " attr(href);
+  }
+}
+
+.incident-lab,
+.incident-lab label,
+.incident-map-summary {
+  min-width: 0;
+}
+
+.incident-progress {
+  width: 100%;
+  height: 0.7rem;
+  accent-color: var(--accent);
+}
+
+.incident-map-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(15rem, 0.8fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.incident-canvas-wrap {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--subtle-border, #cbd5e1);
+  border-radius: 0.75rem;
+  background: var(--panel-bg);
+}
+
+#incident-canvas {
+  display: block;
+  width: 100%;
+  height: 22rem;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
+.incident-map-tooltip {
+  position: absolute;
+  z-index: 2;
+  max-width: min(18rem, 80%);
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.4rem;
+  background: #102a43;
+  color: #fff;
+  font-size: 0.7rem;
+  pointer-events: none;
+}
+
+.incident-legend-dot {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-right: 0.3rem;
+  border-radius: 50%;
+  vertical-align: -0.05rem;
+}
+
+.cluster-legend {
+  background: var(--accent);
+}
+
+.alert-legend {
+  border: 2px solid #e11d48;
+  background: #fda4af;
+}
+
+.pending-legend {
+  background: #94a3b8;
+}
+
+.incident-timing > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.incident-timing dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.incident-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.incident-record-list {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.incident-record {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem;
+  border: 1px solid var(--subtle-border, #cbd5e1);
+  border-radius: 0.65rem;
+  background: var(--subtle-bg, #f8fafc);
+}
+
+.incident-record-main {
+  min-width: 0;
+}
+
+.incident-record-select {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+.incident-record.is-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.incident-record-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.incident-record-title span {
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  background: var(--selected-bg, #f0fdfa);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.incident-record p {
+  margin: 0.35rem 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.incident-record small {
+  color: var(--muted);
+}
+
+.incident-record-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.incident-record-actions button {
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--subtle-border, #cbd5e1);
+  border-radius: 0.45rem;
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.incident-record-actions button[data-action="delete"] {
+  color: var(--danger);
+}
+
+.incident-record-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.incident-record-pagination[hidden],
+#incident-record-content[hidden] {
+  display: none;
+}
+
+.incident-analysis-row.is-selected {
+  box-shadow: inset 4px 0 #fbbf24;
+}
+
+.network-offline {
+  background: #fff1f2 !important;
+  color: #9f1239 !important;
+}
+
+@media (max-width: 767px) {
+  .incident-map-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #incident-canvas {
+    height: 18rem;
+  }
+
+  .incident-record {
+    flex-direction: column;
+  }
+
+  .incident-record-actions button {
+    min-height: 2.75rem;
+  }
+}
+
+@media print {
+  .incident-lab,
+  #run-incident-analysis,
+  #compare-incident-main,
+  #cancel-incident-analysis,
+  #export-incident-map,
+  #incident-storage-estimate,
+  .incident-record-actions {
+    display: none !important;
   }
 }
