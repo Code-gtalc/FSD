@@ -3,3 +3,12 @@ node_modules/
 dist/
 access.log
 client_hostname.csv
+submission-report.pdf
+evidence/02-edge-storage-worker.png
+evidence/03-offline-reload-save.png
+evidence/03-offline-saved-record.png
+evidence/04-worker-progress-midrun.png
+evidence/04-worker-timing.png
+evidence/05-geolocation-denied.png
+evidence/06-p1-canvas.png
+report.pdf

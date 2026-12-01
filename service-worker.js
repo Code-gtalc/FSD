@@ -1,4 +1,4 @@
-const CACHE_NAME = 'logpulse-102-v12';
+const CACHE_NAME = 'logpulse-102-v14';
 const APP_SHELL = [
   './',
   './index.html',
@@ -9,6 +9,12 @@ const APP_SHELL = [
   './analysis.js',
   './worker.js',
   './service-worker.js',
+  './src/main.jsx',
+  './src/Header.jsx',
+  './src/ProfileCard.jsx',
+  './src/Counter.jsx',
+  './src/ReactLab.jsx',
+  './src/react-lab.css',
   './manifest.json',
   './icon.svg',
   './media/incident-wide.svg',

@@ -1,0 +1,128 @@
+.react-lab {
+  color: #102a43;
+}
+
+.react-lab-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.react-lab-intro {
+  margin: 0.4rem 0 1.25rem;
+  color: #52606d;
+  font-size: 0.9rem;
+}
+
+.react-lab-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+
+.react-profile-card,
+.react-counter-card {
+  padding: 1.25rem;
+  border: 1px solid #d9e2ec;
+  border-radius: 0.75rem;
+  background: #f8fafc;
+}
+
+.react-profile-avatar {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 0.9rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #ccfbf1;
+  color: #0f766e;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.react-lab-eyebrow {
+  margin: 0 0 0.35rem;
+  color: #0f766e;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.react-profile-card h3,
+.react-counter-card h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.react-profile-role {
+  margin: 0.25rem 0 1rem;
+  color: #52606d;
+  font-size: 0.9rem;
+}
+
+.react-profile-card h4 {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.react-profile-card ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.react-profile-card li {
+  padding: 0.3rem 0.55rem;
+  border-radius: 999px;
+  background: #e6fffa;
+  color: #115e59;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.react-counter-value {
+  margin: 0.8rem 0;
+  color: #0f766e;
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.react-counter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.react-counter-actions button {
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #0f766e;
+  border-radius: 0.5rem;
+  background: #0f766e;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.react-counter-actions .react-reset-button {
+  border-color: #cbd5e1;
+  background: transparent;
+  color: #334e68;
+}
+
+.react-counter-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.react-counter-actions button:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}

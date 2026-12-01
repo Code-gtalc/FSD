@@ -4,15 +4,15 @@ LogPulse remains a web-server log analyser for Nginx/Apache access logs. The Lab
 
 ## Run locally
 
-Build the existing Tailwind stylesheet, then serve the project from localhost (required for Geolocation and Service Workers):
+Install the dependencies, build the existing Tailwind stylesheet, and start the Vite development server (required for Geolocation and Service Workers):
 
 ```powershell
 npm.cmd install
 npm.cmd run build:css
-python -m http.server 5500
+npm.cmd run dev
 ```
 
-Open `http://localhost:5500` in Chrome or Edge. Do not open `index.html` using `file://`. There is no backend; log reports and field notes remain in browser storage.
+Open the localhost URL printed by Vite (typically `http://localhost:5173`) in Chrome or Edge. Do not open `index.html` using `file://`. There is no backend; log reports and field notes remain in browser storage.
 
 ## Register-number rules (R = 102)
 
@@ -24,7 +24,7 @@ The register number is the last three digits supplied for this submission. The c
 | P2 — Canvas visual | `102 mod 4 = 2` | Interactive scatter map of incident latitude/longitude, coloured by P1 cluster; impact alerts are outlined. |
 | P3 — test data | `5,000 + 100 × (102 mod 50) = 5,200` | Generate Test Data writes 5,200 synthetic incident notes in one IndexedDB transaction around a captured or manually entered origin. |
 | P4 — IndexedDB | `102` is even | Database `logpulse_102`, version 2; `by_category` is the required index and `by_timestamp` supports date filtering and newest-first retrieval. The v2 upgrade adds `by_category`. |
-| P5 — app-shell cache | `logpulse-102-v1` → `logpulse-102-v2` | The assignment cache target was v2; the current service worker uses v12 to refresh assets and bypass stale HTTP-cache responses during precaching, and removes older `logpulse-102-*` caches on activation. |
+| P5 — app-shell cache | `logpulse-102-v1` → `logpulse-102-v2` | The assignment cache target was v2; the current service worker uses v14 to refresh assets and bypass stale HTTP-cache responses during precaching, and removes older `logpulse-102-*` caches on activation. |
 | P6 — draft interval | `2 + (102 mod 4) = 4 seconds` | The incident form saves to Session Storage on every input and every four seconds. |
 
 ## API chain and storage choices
@@ -57,7 +57,7 @@ The page restores a tab draft during startup before requesting any location. Geo
 | Draft incident form, current incident filter, and visits in this tab | Session Storage | Work-in-progress and tab activity should survive refresh but not be shared with a new tab. |
 | Incident notes | IndexedDB `logpulse_102`, version 2, `incidents` object store | Structured records support create, retrieve, update, delete, date/category indexes, and offline use. |
 | Existing parsed log analyses | IndexedDB `logpulse-db`, `analyses` store | Keeps the original log-analyser report history and its behavior intact. |
-| App shell and local assets | Cache Storage, `logpulse-102-v12` | The Service Worker provides offline navigation and versioned cache cleanup. |
+| App shell and local assets | Cache Storage, `logpulse-102-v14` | The Service Worker provides offline navigation and versioned cache cleanup. |
 
 Each incident object contains an auto-generated `id`, `timestamp`, `latitude`, `longitude`, `accuracy`, a numeric `impactMinutes`, a categorical incident type, title, notes, and `updatedAt`. Log-prefilled records also retain a compact `trafficSnapshot` (status counts/codes, top endpoints and clients, and aggregate traffic metrics) so selection can restore the matching dashboard view. A note with no coordinates is saved with null location fields rather than being blocked.
 
@@ -96,9 +96,16 @@ The main-thread analysis is deliberately offered as a separate comparison contro
 - The R=102 generator stored 5,200 notes in one transaction; the worker reported 20 proximity groups. Saving a 300 m radius changed the same dataset to one connected group, confirming that the setting reaches analysis.
 - Browser-tested sample-log and valid uploaded access-log draft autofill, both incident-analysis controls updating the category report, 10-record pagination, record-to-map/report selection, and collapse/expand.
 - Selecting a log-backed incident restored its saved status counts/codes, endpoint metrics, and client list; selecting a manual incident cleared those values and showed its own category, impact, proximity, and location. Both worker and main-thread runs preserved the selected-record views.
-- The Service Worker uses v12 to refresh the latest app assets. Install-time precaching bypasses stale HTTP-cache responses. The automation's offline-toggle/reload did not return, so the offline reload and new-entry scenario still needs the manual DevTools check above.
+- The Service Worker uses v14 to refresh the latest app assets. Install-time precaching bypasses stale HTTP-cache responses. Edge CDP validation confirmed an offline reload and a new incident saved to IndexedDB while `navigator.onLine` was false. A visible DevTools Network-panel screenshot and the requested cache v1-to-v2 before/after screenshots were not captured; the validation was performed with v12.
 
-The assignment also asks for screenshots and a written reflection containing observed Console errors. Capture those from the actual browser/DevTools session; this repository does not claim screenshots or simulated Console evidence.
+## React components practice
+
+The React components section demonstrates a heading, a profile card, and an interactive counter.
+- A prop is a value passed from a parent component to configure a child component.
+- List keys help React identify items consistently when a list changes.
+- Calling `setCount` updates state and React re-renders the counter with the new value.
+
+The submission PDF includes genuine application screenshots and labels which DevTools-panel captures remain missing. The captured Console event stream was empty, so the reflection distinguishes user-reported, application-status, and browser-network messages instead of presenting them as Console errors.
 
 ## Media and accessibility
 

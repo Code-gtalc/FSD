@@ -138,3 +138,4 @@
 - `node --check` passed for `app.js`, `incident.js`, and `service-worker.js`; `git diff --check` and HTML ID checks passed.
 - Browser-tested a saved sample-log record and a manual record without a snapshot. The former restored its status counts/codes, deep metrics, and clients; the latter replaced the previous log values with its own incident details and clear unavailable states.
 - Re-ran both main-thread and worker analyses and confirmed the selected-record panels remained synchronized. Cache Storage showed `logpulse-102-v12`.
+

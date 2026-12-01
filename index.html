@@ -6,8 +6,6 @@
 
   <title>LogPulse | Web Server Log Analyser</title>
 
-  <link rel="stylesheet" href="dist/output.css" />
-  <link rel="stylesheet" href="styles.css" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
 
@@ -285,6 +283,7 @@
             <a href="#overview" class="block rounded-md px-3 py-2 text-slate-600 hover:bg-cloud hover:text-ink">Dashboard</a>
             <a href="#upload" class="block rounded-md px-3 py-2 text-slate-600 hover:bg-cloud hover:text-ink">Upload log</a>
             <a href="#field-notes-title" class="block rounded-md px-3 py-2 text-slate-600 hover:bg-cloud hover:text-ink">Incident field notes</a>
+            <a href="#react-demo" class="block rounded-md px-3 py-2 text-slate-600 hover:bg-cloud hover:text-ink">React components</a>
           </div>
         </details>
 
@@ -351,6 +350,10 @@
         <span class="mr-2 inline-block h-2 w-2 rounded-full bg-emerald-500"></span>
         Processing engine online
       </div>
+    </section>
+
+    <section id="react-demo" class="react-lab-section rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" aria-label="React components practice">
+      <div id="react-demo-root"></div>
     </section>
 
     <!-- Upload Presentation Area -->
@@ -843,5 +846,6 @@
   <script src="analysis.js" defer></script>
   <script src="app.js" defer></script>
   <script src="incident.js" defer></script>
+  <script type="module" src="./src/main.jsx"></script>
 </body>
 </html>
